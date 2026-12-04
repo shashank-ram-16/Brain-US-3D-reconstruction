@@ -1,15 +1,20 @@
-@"
 # data and outputs (too large / not code)
 Dataset/ReMIND_raw/
 Dataset/ReMIND_nrrd/
 Dataset/ReMIND_sweeps/
 _checks/
 Claude outputs/
+Claude Outputs 2/
 Papers/
+runs/
+*.pt
 *.npy
 *.nrrd
 *.dcm
 *.png
 *.html
 __pycache__/
-"@ | Out-File -Encoding utf8 .gitignore
+
+# notes and logs stay on disk only
+*.md
+*.txt
