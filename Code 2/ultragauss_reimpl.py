@@ -7,33 +7,6 @@ cloud of 3D Gaussians ("blobs") on the 8 training scans and scores the 787 test
 frames exactly like evaluate_ultranerf.py. Report its numbers as
 "UltraGauss (our reimplementation)", never as UltraGauss.
 
-Reads (all written by prepare_fan_data.py, so frames, poses, split and mask are
-IDENTICAL to the Ultra-NeRF run):
-    <datadir>/images/*.png      unfolded targets, 512 depths x 256 beams
-    <datadir>/poses.npy         fan-apex frame -> world, mm, re-centred
-    <datadir>/split.json, valid_mask.png, fan_geometry.json, frames.csv
-Writes:
-    <basedir>/<expname>/val/*.png        progress: rendered | real (a test frame)
-    <basedir>/<expname>/ckpt_final.pt    all Gaussian parameters
-    <basedir>/<expname>/eval/...         same tables/images as evaluate_ultranerf.py
-
-What follows the paper (section numbers of the ICLR 2026 version):
-    Eq. 6-7   pixel = weighted mean of Gaussians touching it + uniform background
-    Eq. 8     each Gaussian evaluated in 3D at the pixel lifted onto the probe plane
-    Eq. 11    precision (inverse covariance) = L L^T, L lower-triangular, diag l^2+beta
-    Eq. 13    95% cut-off (chi-square 7.815): Gaussians too far from the plane skipped
-    Eq. 15    shadows: cumulative absorption down each beam in the unfolded fan
-    Sec. 4.6  init: mu uniform in the scanned volume, c = 0.5, alpha = 0.731,
-              L entries ~ U[4, 5); learning rate 0.05 except mu (decaying from 1.6e-4)
-What is OUR choice (not given in the paper, or replaced because there are no CUDA kernels):
-    - plain PyTorch "patch splatting": each Gaussian is evaluated on a square
-      pixel patch sized from its 95% ellipsoid (largest patch 65 px = ~14 mm)
-    - coordinate unit 20 mm; mu learning rate scaled by scene size (as Kerbl et al.)
-    - fixed-budget densification: every 100 steps, useless Gaussians (opacity < 0.05,
-      or not touched by any training frame in the last 100 steps) are moved next to the
-      highest-gradient Gaussians, and both are shrunk by 1.6x (at most 2% per step)
-    - the loss is Ultra-NeRF's (0.75 MS-SSIM + 0.25 L2, inside the valid mask)
-"""
 
 import argparse
 import csv
